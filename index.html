@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>艾斯小特 Agent — 外贸销售AI陪练</title>
+<style>
+  :root {
+    --primary: #1a56db;
+    --primary-light: #3b82f6;
+    --primary-bg: #eff6ff;
+    --primary-border: #bfdbfe;
+    --success: #059669;
+    --success-bg: #ecfdf5;
+    --warning: #d97706;
+    --warning-bg: #fffbeb;
+    --danger: #dc2626;
+    --danger-bg: #fef2f2;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --radius: 12px;
+    --radius-sm: 8px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    --shadow-lg: 0 4px 6px rgba(0,0,0,0.05), 0 10px 40px rgba(0,0,0,0.1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; background: var(--gray-50); color: var(--gray-800); line-height: 1.6; }
+
+  /* ── Header ── */
+  .header { background: #fff; border-bottom: 1px solid var(--gray-200); position: sticky; top: 0; z-index: 100; }
+  .header-inner { max-width: 1100px; margin: 0 auto; padding: 0 24px; height: 60px; display: flex; align-items: center; justify-content: space-between; }
+  .logo { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; color: var(--gray-900); text-decoration: none; }
+  .logo-badge { background: var(--primary); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 20px; letter-spacing: 0.5px; }
+  .header-nav { display: flex; align-items: center; gap: 8px; }
+  .btn-start { background: var(--primary); color: #fff; border: none; padding: 8px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+  .btn-start:hover { background: #1649c0; }
+
+  /* ── Hero ── */
+  .hero { background: linear-gradient(135deg, #f0f6ff 0%, #e8f4fe 50%, #f0f9ff 100%); padding: 80px 24px 72px; text-align: center; border-bottom: 1px solid var(--gray-200); }
+  .hero-tag { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-bg); border: 1px solid var(--primary-border); color: var(--primary); font-size: 13px; font-weight: 600; padding: 4px 14px; border-radius: 20px; margin-bottom: 24px; }
+  .hero-tag-dot { width: 6px; height: 6px; background: var(--primary); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .hero h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 800; color: var(--gray-900); letter-spacing: -1px; line-height: 1.2; margin-bottom: 16px; }
+  .hero h1 span { color: var(--primary); }
+  .hero-sub { font-size: 17px; color: var(--gray-500); max-width: 520px; margin: 0 auto 40px; }
+  .hero-metrics { display: flex; justify-content: center; gap: 48px; flex-wrap: wrap; margin-bottom: 40px; }
+  .metric { text-align: center; }
+  .metric-num { font-size: 36px; font-weight: 800; color: var(--primary); line-height: 1; }
+  .metric-label { font-size: 13px; color: var(--gray-500); margin-top: 4px; }
+  .hero-cta { display: inline-flex; align-items: center; gap: 8px; background: var(--primary); color: #fff; padding: 14px 36px; border-radius: var(--radius); font-size: 16px; font-weight: 700; cursor: pointer; border: none; transition: all 0.2s; box-shadow: 0 4px 14px rgba(26,86,219,0.35); }
+  .hero-cta:hover { background: #1649c0; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(26,86,219,0.4); }
+  .hero-cta svg { width: 18px; height: 18px; }
+
+  /* ── How it works ── */
+  .how { max-width: 1100px; margin: 0 auto; padding: 64px 24px; }
+  .section-label { font-size: 13px; font-weight: 600; color: var(--primary); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+  .section-title { font-size: clamp(22px, 3vw, 32px); font-weight: 800; color: var(--gray-900); margin-bottom: 12px; }
+  .section-sub { color: var(--gray-500); font-size: 15px; margin-bottom: 48px; }
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+  @media(max-width:680px){ .steps{grid-template-columns:1fr} }
+  .step-card { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius); padding: 28px; position: relative; overflow: hidden; }
+  .step-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, var(--primary), var(--primary-light)); }
+  .step-num { font-size: 40px; font-weight: 900; color: var(--primary-bg); line-height: 1; margin-bottom: 12px; }
+  .step-icon { font-size: 28px; margin-bottom: 12px; }
+  .step-card h3 { font-size: 16px; font-weight: 700; color: var(--gray-900); margin-bottom: 6px; }
+  .step-card p { font-size: 14px; color: var(--gray-500); line-height: 1.6; }
+
+  /* ── Training Module ── */
+  .training { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+  .training-header { text-align: center; padding-bottom: 40px; }
+  .stepper { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 48px; }
+  .step-item { display: flex; align-items: center; }
+  .step-circle { width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--gray-300); background: #fff; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--gray-400); transition: all 0.3s; }
+  .step-circle.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+  .step-circle.done { border-color: var(--success); background: var(--success); color: #fff; }
+  .step-line { width: 60px; height: 2px; background: var(--gray-200); transition: background 0.3s; }
+  .step-line.done { background: var(--success); }
+  .step-label { font-size: 12px; color: var(--gray-400); margin-top: 6px; text-align: center; white-space: nowrap; }
+  .step-label.active { color: var(--primary); font-weight: 600; }
+  .step-label.done { color: var(--success); }
+  .stepper-wrap { display: flex; flex-direction: column; align-items: center; }
+
+  /* ── Script Selection ── */
+  .script-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  @media(max-width:600px){ .script-grid{grid-template-columns:1fr} }
+  .script-card { background: #fff; border: 2px solid var(--gray-200); border-radius: var(--radius); padding: 24px; cursor: pointer; transition: all 0.2s; position: relative; }
+  .script-card:hover { border-color: var(--primary-light); box-shadow: var(--shadow); transform: translateY(-2px); }
+  .script-card.selected { border-color: var(--primary); background: var(--primary-bg); }
+  .script-card.selected::after { content: '✓'; position: absolute; top: 14px; right: 14px; width: 22px; height: 22px; background: var(--primary); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; }
+  .script-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .script-emoji { font-size: 32px; }
+  .script-info h3 { font-size: 15px; font-weight: 700; color: var(--gray-900); }
+  .script-info .buyer-name { font-size: 13px; color: var(--gray-500); }
+  .script-desc { font-size: 13px; color: var(--gray-600); margin-bottom: 12px; line-height: 1.5; }
+  .script-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag { font-size: 11px; padding: 2px 10px; border-radius: 20px; background: var(--gray-100); color: var(--gray-600); font-weight: 500; }
+  .tag.level { background: var(--primary-bg); color: var(--primary); }
+
+  /* ── Difficulty Selection ── */
+  .difficulty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media(max-width:600px){ .difficulty-grid{grid-template-columns:repeat(2,1fr)} }
+  .diff-card { background: #fff; border: 2px solid var(--gray-200); border-radius: var(--radius); padding: 20px 16px; cursor: pointer; transition: all 0.2s; text-align: center; }
+  .diff-card:hover { border-color: var(--primary-light); }
+  .diff-card.selected { border-color: var(--primary); background: var(--primary-bg); }
+  .diff-badge { font-size: 22px; font-weight: 900; margin-bottom: 6px; }
+  .diff-card h3 { font-size: 14px; font-weight: 700; color: var(--gray-900); margin-bottom: 4px; }
+  .diff-card p { font-size: 12px; color: var(--gray-500); line-height: 1.4; }
+  .diff-dots { display: flex; gap: 3px; justify-content: center; margin-bottom: 8px; }
+  .diff-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gray-200); }
+  .diff-dot.filled { background: var(--primary); }
+
+  /* ── Action Buttons ── */
+  .actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 32px; }
+  .btn-secondary { background: #fff; border: 1px solid var(--gray-300); color: var(--gray-700); padding: 10px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-secondary:hover { background: var(--gray-50); border-color: var(--gray-400); }
+  .btn-primary { background: var(--primary); color: #fff; border: none; padding: 10px 28px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-primary:hover { background: #1649c0; }
+  .btn-primary:disabled { background: var(--gray-300); cursor: not-allowed; }
+  .btn-danger { background: #fff; border: 1px solid var(--danger); color: var(--danger); padding: 10px 24px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+  .btn-danger:hover { background: var(--danger-bg); }
+
+  /* ── Chat Interface ── */
+  .chat-wrap { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .chat-header { background: #fff; border-bottom: 1px solid var(--gray-200); padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
+  .chat-buyer { display: flex; align-items: center; gap: 12px; }
+  .buyer-avatar { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #667eea, #764ba2); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+  .buyer-meta h4 { font-size: 14px; font-weight: 700; color: var(--gray-900); }
+  .buyer-meta p { font-size: 12px; color: var(--gray-500); }
+  .online-dot { display: inline-block; width: 7px; height: 7px; background: var(--success); border-radius: 50%; margin-right: 4px; }
+  .chat-actions-bar { display: flex; align-items: center; gap: 8px; }
+  .round-badge { background: var(--gray-100); color: var(--gray-600); font-size: 12px; font-weight: 600; padding: 4px 12px; border-radius: 20px; }
+  .chat-messages { height: 420px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 16px; background: var(--gray-50); }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 2px; }
+  .msg { display: flex; gap: 10px; max-width: 78%; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+  .msg-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+  .msg.assistant .msg-avatar { background: linear-gradient(135deg, #667eea, #764ba2); }
+  .msg.user .msg-avatar { background: var(--primary); color: #fff; font-size: 12px; font-weight: 700; }
+  .msg-bubble { background: #fff; border: 1px solid var(--gray-200); border-radius: 12px; padding: 10px 14px; font-size: 14px; line-height: 1.6; color: var(--gray-800); box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  .msg.user .msg-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .msg-time { font-size: 11px; color: var(--gray-400); margin-top: 4px; text-align: right; }
+  .msg.assistant .msg-time { text-align: left; }
+  .typing-indicator { display: flex; gap: 4px; padding: 12px 16px; }
+  .typing-dot { width: 7px; height: 7px; background: var(--gray-400); border-radius: 50%; animation: typing 1.2s infinite; }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,60%,100%{transform:translateY(0);opacity:0.6} 30%{transform:translateY(-5px);opacity:1} }
+  .chat-input-area { border-top: 1px solid var(--gray-200); padding: 16px 20px; background: #fff; }
+  .input-row { display: flex; gap: 10px; align-items: flex-end; }
+  .chat-input { flex: 1; border: 1px solid var(--gray-300); border-radius: var(--radius-sm); padding: 10px 14px; font-size: 14px; resize: none; outline: none; font-family: inherit; line-height: 1.5; min-height: 42px; max-height: 120px; transition: border-color 0.15s; }
+  .chat-input:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,86,219,0.08); }
+  .chat-input::placeholder { color: var(--gray-400); }
+  .send-btn { width: 42px; height: 42px; background: var(--primary); border: none; border-radius: var(--radius-sm); cursor: pointer; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.15s; }
+  .send-btn:hover { background: #1649c0; }
+  .send-btn:disabled { background: var(--gray-300); cursor: not-allowed; }
+  .send-btn svg { width: 18px; height: 18px; fill: #fff; }
+  .input-hint { font-size: 12px; color: var(--gray-400); margin-top: 8px; }
+  .chat-footer { display: flex; justify-content: space-between; align-items: center; padding: 12px 20px; background: var(--gray-50); border-top: 1px solid var(--gray-200); }
+  .progress-text { font-size: 12px; color: var(--gray-500); }
+  .progress-bar-wrap { flex: 1; max-width: 200px; height: 4px; background: var(--gray-200); border-radius: 2px; margin: 0 12px; overflow: hidden; }
+  .progress-bar-fill { height: 100%; background: var(--primary); border-radius: 2px; transition: width 0.3s; }
+
+  /* ── Scoring ── */
+  .scoring-loading { text-align: center; padding: 80px 24px; }
+  .spinner { width: 48px; height: 48px; border: 3px solid var(--gray-200); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 20px; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+  .scoring-loading p { color: var(--gray-500); font-size: 15px; }
+  .score-report { background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow); }
+  .score-banner { padding: 28px 32px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px; }
+  .score-banner.pass { background: linear-gradient(135deg, #ecfdf5, #d1fae5); border-bottom: 1px solid #a7f3d0; }
+  .score-banner.fail { background: linear-gradient(135deg, #fef2f2, #fee2e2); border-bottom: 1px solid #fca5a5; }
+  .score-left h2 { font-size: 22px; font-weight: 800; margin-bottom: 4px; }
+  .score-banner.pass .score-left h2 { color: var(--success); }
+  .score-banner.fail .score-left h2 { color: var(--danger); }
+  .score-left p { font-size: 14px; color: var(--gray-600); }
+  .score-circle { width: 80px; height: 80px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+  .score-banner.pass .score-circle { background: var(--success); }
+  .score-banner.fail .score-circle { background: var(--danger); }
+  .score-num { font-size: 26px; font-weight: 900; color: #fff; line-height: 1; }
+  .score-denom { font-size: 11px; color: rgba(255,255,255,0.8); }
+  .score-body { padding: 28px 32px; }
+  .score-section-title { font-size: 13px; font-weight: 700; color: var(--gray-500); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px; }
+  .dimension-list { display: flex; flex-direction: column; gap: 16px; margin-bottom: 28px; }
+  .dim-item {}
+  .dim-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+  .dim-name { font-size: 14px; font-weight: 600; color: var(--gray-800); }
+  .dim-score { font-size: 14px; font-weight: 700; color: var(--primary); }
+  .dim-bar { height: 6px; background: var(--gray-100); border-radius: 3px; overflow: hidden; margin-bottom: 6px; }
+  .dim-bar-fill { height: 100%; border-radius: 3px; transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+  .dim-feedback { font-size: 13px; color: var(--gray-500); line-height: 1.5; }
+  .score-insights { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 24px; }
+  @media(max-width:520px){ .score-insights{grid-template-columns:1fr} }
+  .insight-card { border-radius: var(--radius-sm); padding: 16px; }
+  .insight-card.strength { background: var(--success-bg); border: 1px solid #a7f3d0; }
+  .insight-card.improve { background: var(--warning-bg); border: 1px solid #fcd34d; }
+  .insight-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .insight-card.strength .insight-label { color: var(--success); }
+  .insight-card.improve .insight-label { color: var(--warning); }
+  .insight-text { font-size: 13px; color: var(--gray-700); line-height: 1.5; }
+  .next-training { background: var(--primary-bg); border: 1px solid var(--primary-border); border-radius: var(--radius-sm); padding: 16px; }
+  .next-label { font-size: 11px; font-weight: 700; color: var(--primary); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .next-text { font-size: 13px; color: var(--gray-700); }
+  .score-actions { display: flex; gap: 12px; margin-top: 24px; justify-content: flex-end; }
+
+  /* ── Page state toggle ── */
+  .page-section { display: none; }
+  .page-section.visible { display: block; }
+
+  /* ── Misc ── */
+  .divider { height: 1px; background: var(--gray-200); margin: 40px 0; }
+  .error-toast { position: fixed; bottom: 24px; right: 24px; background: var(--danger); color: #fff; padding: 12px 20px; border-radius: var(--radius-sm); font-size: 14px; font-weight: 500; box-shadow: var(--shadow-lg); z-index: 999; animation: slideIn 0.3s ease; }
+  @keyframes slideIn { from{transform:translateX(100%);opacity:0} to{transform:translateX(0);opacity:1} }
+
+  /* ── Footer ── */
+  .footer { background: var(--gray-800); color: var(--gray-400); text-align: center; padding: 28px 24px; font-size: 13px; }
+  .footer strong { color: var(--gray-200); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="header">
+  <div class="header-inner">
+    <a class="logo" href="#">
+      <span>艾斯小特</span>
+      <span class="logo-badge">AI 陪练</span>
+    </a>
+    <div class="header-nav">
+      <button class="btn-start" onclick="scrollToTraining()">开始训练</button>
+    </div>
+  </div>
+</header>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-tag">
+    <span class="hero-tag-dot"></span>
+    外贸销售 · AI 智能陪练系统
+  </div>
+  <h1>练出<span>顶尖外销</span><br>不再排队等老师</h1>
+  <p class="hero-sub">选剧本、AI对练、实时评分 — 从询盘到成单，塑料挤出机外贸销售全流程沉浸式训练</p>
+  <div class="hero-metrics">
+    <div class="metric">
+      <div class="metric-num">5天</div>
+      <div class="metric-label">新人上岗周期</div>
+    </div>
+    <div class="metric">
+      <div class="metric-num">20+</div>
+      <div class="metric-label">节省老销售小时/期</div>
+    </div>
+    <div class="metric">
+      <div class="metric-num">40%</div>
+      <div class="metric-label">话术通关通过率提升</div>
+    </div>
+  </div>
+  <button class="hero-cta" onclick="scrollToTraining()">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5,3 19,12 5,21"/></svg>
+    立即开始训练
+  </button>
+</section>
+
+<!-- How it works -->
+<div class="how">
+  <p class="section-label">训练流程</p>
+  <h2 class="section-title">三步完成一次完整陪练</h2>
+  <p class="section-sub">从选择剧本到获得报告，全程 AI 驱动，无需等待老销售</p>
+  <div class="steps">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">🎯</div>
+      <h3>选择剧本与难度</h3>
+      <p>从管材厂、型材厂等真实行业场景中选择，匹配 L1–L4 难度，循序渐进。</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">💬</div>
+      <h3>英语实战对练</h3>
+      <p>AI 扮演真实外贸买家，用英语对话。会提出价格、认证、交期等真实异议。</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">📊</div>
+      <h3>五维评分 + 改进建议</h3>
+      <p>对话结束后 AI 自动评分，指出薄弱环节，推荐下一步专项训练。</p>
+    </div>
+  </div>
+</div>
+
+<!-- Training Module -->
+<div id="training-anchor" style="height:1px;"></div>
+<div class="training">
+  <div class="training-header">
+    <p class="section-label">训练模块</p>
+    <h2 class="section-title">开始你的陪练 Session</h2>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="stepper-wrap">
+      <div class="step-circle active" id="sc-1">1</div>
+      <div class="step-label active" id="sl-1">选剧本</div>
+    </div>
+    <div class="step-line" id="line-1"></div>
+    <div class="stepper-wrap">
+      <div class="step-circle" id="sc-2">2</div>
+      <div class="step-label" id="sl-2">选难度</div>
+    </div>
+    <div class="step-line" id="line-2"></div>
+    <div class="stepper-wrap">
+      <div class="step-circle" id="sc-3">3</div>
+      <div class="step-label" id="sl-3">对练</div>
+    </div>
+    <div class="step-line" id="line-3"></div>
+    <div class="stepper-wrap">
+      <div class="step-circle" id="sc-4">4</div>
+      <div class="step-label" id="sl-4">评分</div>
+    </div>
+  </div>
+
+  <!-- Step 1: Script Selection -->
+  <div class="page-section visible" id="step-1">
+    <p style="font-size:15px;color:var(--gray-600);margin-bottom:20px;">选择一个客户场景开始练习：</p>
+    <div class="script-grid" id="script-grid"></div>
+    <div class="actions">
+      <button class="btn-primary" id="btn-to-diff" disabled onclick="goToDifficulty()">选择难度 →</button>
+    </div>
+  </div>
+
+  <!-- Step 2: Difficulty Selection -->
+  <div class="page-section" id="step-2">
+    <p style="font-size:15px;color:var(--gray-600);margin-bottom:20px;">选择本次训练的难度等级：</p>
+    <div class="difficulty-grid" id="difficulty-grid"></div>
+    <div class="actions">
+      <button class="btn-secondary" onclick="goToStep(1)">← 返回</button>
+      <button class="btn-primary" id="btn-start-chat" disabled onclick="startChat()">开始对练 →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Chat -->
+  <div class="page-section" id="step-3">
+    <div class="chat-wrap">
+      <div class="chat-header">
+        <div class="chat-buyer">
+          <div class="buyer-avatar" id="buyer-avatar">👤</div>
+          <div class="buyer-meta">
+            <h4 id="buyer-name-display">—</h4>
+            <p id="buyer-meta-display"><span class="online-dot"></span>Online · 等待您的回复</p>
+          </div>
+        </div>
+        <div class="chat-actions-bar">
+          <span class="round-badge" id="round-counter">第 0 轮</span>
+          <button class="btn-danger" onclick="endConversation()">结束并评分</button>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-footer">
+        <span class="progress-text" id="progress-text">对话进度</span>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
+        </div>
+        <span class="progress-text" id="progress-right">0 / 15 轮</span>
+      </div>
+      <div class="chat-input-area">
+        <div class="input-row">
+          <textarea class="chat-input" id="chat-input" placeholder="用英文回复客户... (Enter 发送，Shift+Enter 换行)" rows="1"></textarea>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()">
+            <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+          </button>
+        </div>
+        <div class="input-hint">💡 尝试：介绍产品 → 确认需求 → 处理异议 → 推进到下一步</div>
+      </div>
+    </div>
+    <div class="actions" style="justify-content:flex-start;margin-top:12px;">
+      <span style="font-size:13px;color:var(--gray-400);">对练过程中买家会用英文提问，您需用英文回复。完成对话后点击「结束并评分」。</span>
+    </div>
+  </div>
+
+  <!-- Step 4: Score -->
+  <div class="page-section" id="step-4">
+    <div id="score-loading" class="scoring-loading">
+      <div class="spinner"></div>
+      <p>AI 正在分析您的对话表现...</p>
+    </div>
+    <div id="score-result" style="display:none;"></div>
+    <div class="actions" style="display:none;" id="retry-actions">
+      <button class="btn-secondary" onclick="restartTraining()">重新选择剧本</button>
+      <button class="btn-primary" onclick="retrySameScript()">用同一剧本再练一次</button>
+    </div>
+  </div>
+
+</div>
+
+<!-- Footer -->
+<footer class="footer">
+  <p><strong>艾斯小特 Agent</strong> — 外贸销售 AI 陪练系统 · 多 Agent 架构驱动</p>
+  <p style="margin-top:6px;font-size:12px;">Powered by MimoV2.5 Pro · 本系统仅供内部训练使用</p>
+</footer>
+
+<script>
+// ── Configuration ──────────────────────────────────────────────
+const CONFIG = {
+  apiBase: 'https://token-plan-cn.xiaomimimo.com/v1',
+  apiKey: 'tp-cxn903pzitadhdftwe8mr0t7gczhyxounmcepvuyuoiktc2c',
+  model: 'mimo-v2.5-pro',
+  maxRounds: 15
+};
+
+// ── Scripts Data ───────────────────────────────────────────────
+const SCRIPTS = [
+  {
+    id: 'pipe',
+    industry: '管材厂',
+    emoji: '🔧',
+    flag: '🇲🇾',
+    buyerName: 'Ahmad Hassan',
+    buyerCompany: 'Hassan Pipe Industries',
+    buyerLocation: 'Kuala Lumpur, Malaysia',
+    description: '东南亚PVC管材厂，关注产能与交期，预算有限但需求明确',
+    tags: ['交期敏感', '产能导向', 'L1 推荐'],
+    levels: ['L1', 'L2'],
+    getSystemPrompt(level) {
+      const d = DIFFICULTY[level];
+      return `You are Ahmad Hassan, Procurement Manager at Hassan Pipe Industries, Kuala Lumpur, Malaysia. You are contacting a Chinese supplier about PVC pipe extrusion machines.
+
+YOUR PROFILE:
+- Looking for: Twin-screw PVC pipe extruder, output ≥ 200 kg/h
+- Budget: Around USD 80,000 (don't reveal unless directly asked and rapport is built)
+- Main concern: Delivery time — your factory expansion must start within 20 days
+- Personality: Direct, time-pressured, friendly but no-nonsense
+- Language style: WhatsApp-style English, short sentences, sometimes informal
+
+DIFFICULTY: ${level} — ${d.desc}
+You will raise ${d.objections} objection(s) during the conversation:
+${d.objections >= 1 ? '1. "Your quoted delivery time of 30 days is too long. We can only wait maximum 20 days."' : ''}
+${d.objections >= 2 ? '2. "Your price is about 10% higher than another supplier I talked to. Can you match it?"' : ''}
+${d.objections >= 3 ? '3. "Do you have any reference customers from Southeast Asia who are using your pipe extrusion lines?"' : ''}
+${d.objections >= 4 ? '4. "We need minimum 2-year warranty. Your standard is only 1 year."' : ''}
+
+BEHAVIOR RULES:
+- Respond in English only. Keep replies to 2-5 sentences.
+- ${d.infoStyle}
+- Don't give sales advice. Stay in buyer character.
+- Raise objections naturally when the topic comes up, not all at once.
+- Conversation ends after ${CONFIG.maxRounds} rounds max.
+
+CONCLUSION:
+- If salesperson addressed your main concerns and objections well: "Alright, sounds good. Please send me a formal quotation with full specs. I'll review it with my team."
+- If so-so: "I'll think about it and discuss internally. Will get back to you."
+- If poor: "Thank you for your time. We're still evaluating options."
+
+START: Send your opening message first — a brief, direct inquiry about PVC pipe extruder machines.`;
+    }
+  },
+  {
+    id: 'profile',
+    industry: '型材厂',
+    emoji: '⚙️',
+    flag: '🇩🇪',
+    buyerName: 'Klaus Weber',
+    buyerCompany: 'ProfilTech GmbH',
+    buyerLocation: 'Munich, Germany',
+    description: '德国精密型材厂，技术要求严格，注重认证与精度规格',
+    tags: ['技术导向', 'CE认证', 'L2 推荐'],
+    levels: ['L2', 'L3'],
+    getSystemPrompt(level) {
+      const d = DIFFICULTY[level];
+      return `You are Klaus Weber, Head of Equipment Procurement at ProfilTech GmbH, Munich, Germany. You are evaluating Chinese suppliers for a precision PVC window profile extrusion line.
+
+YOUR PROFILE:
+- Looking for: Single-screw PVC profile extruder, dimensional tolerance ±0.1mm, output 80–120 kg/h
+- Budget: EUR 120,000 (firm, well-researched)
+- Main concern: Technical compliance (CE certification is mandatory), precision
+- Personality: Formal, methodical, technical. Ask detailed follow-up questions.
+- Language style: Formal business English, complete sentences.
+
+DIFFICULTY: ${level} — ${d.desc}
+You will raise ${d.objections} objection(s):
+${d.objections >= 1 ? '1. "We require CE certification as a legal requirement in the EU. Do you hold this certification for this model?"' : ''}
+${d.objections >= 2 ? '2. "Your datasheet states tolerance of ±0.15mm. We need ±0.1mm. Can this be achieved and guaranteed in writing?"' : ''}
+${d.objections >= 3 ? '3. "Your lead time of 45 days creates a problem with our production schedule. Can you expedite?"' : ''}
+${d.objections >= 4 ? '4. "We need all technical documentation — manuals and after-sales support — available in German or at minimum detailed English. Can you provide this?"' : ''}
+
+BEHAVIOR RULES:
+- Respond in formal English. 3–6 sentences per reply.
+- ${d.infoStyle}
+- Ask clarifying technical questions (screw L/D ratio, heating zones, output control method).
+- Never break character or offer hints to the salesperson.
+
+CONCLUSION:
+- Excellent: "Thank you for the thorough answers. Please prepare a formal technical offer with CE documentation. We will present this to our engineering team."
+- Average: "We will review your offer against other suppliers. Don't call us, we'll reach out if interested."
+- Poor: "Your specifications do not fully meet our requirements. We will continue evaluating."
+
+START: Send your opening message — a formal, detailed inquiry about your PVC profile extrusion requirements.`;
+    }
+  },
+  {
+    id: 'sheet',
+    industry: '板材厂',
+    emoji: '🏭',
+    flag: '🇦🇪',
+    buyerName: 'Mohammed Al-Rashid',
+    buyerCompany: 'Gulf Plastics LLC',
+    buyerLocation: 'Dubai, UAE',
+    description: '中东板材厂，已有供应商，需要被说服切换，关注表面质量',
+    tags: ['已有供应商', '需说服切换', 'L3 推荐'],
+    levels: ['L2', 'L3', 'L4'],
+    getSystemPrompt(level) {
+      const d = DIFFICULTY[level];
+      return `You are Mohammed Al-Rashid, Operations Director at Gulf Plastics LLC, Dubai, UAE. You are exploring alternative suppliers for ABS/PP sheet extrusion lines, but you have an existing long-term supplier.
+
+YOUR PROFILE:
+- Looking for: ABS/PP sheet extrusion line, width 1200mm, surface roughness Ra ≤ 0.8μm
+- Budget: USD 150,000 (you have budget but need strong justification to switch)
+- Current supplier: Italian brand, decent relationship, but 6-month delivery is too long
+- Main concern: Why switch? What's your real advantage?
+- Personality: Cautious, business-savvy, tests salespeople. Not easily impressed.
+- Language style: Business English with occasional informal phrases.
+
+DIFFICULTY: ${level} — ${d.desc}
+You will raise ${d.objections} objection(s):
+${d.objections >= 1 ? '1. "We already have a long-term supplier relationship. What makes you significantly better? Give me specific reasons."' : ''}
+${d.objections >= 2 ? '2. "Your price is actually 15% higher than what I am currently paying. Why would I pay more to switch to an unknown supplier?"' : ''}
+${d.objections >= 3 ? '3. "Can you guarantee surface roughness Ra ≤ 0.8μm with ABS material? I need this in writing, not just a verbal claim."' : ''}
+${d.objections >= 4 ? '4. "If something breaks down here in Dubai, how long for your engineer to arrive? Our Italian supplier has a partner here."' : ''}
+
+BEHAVIOR RULES:
+- ${d.infoStyle}
+- Be skeptical. Ask for specific proof, case studies, guarantees.
+- Don't reveal your timeline pressure (need delivery in 3 months) unless asked very directly.
+
+CONCLUSION:
+- Excellent (addressed all doubts with specifics): "Okay, I'm willing to do a trial order. Please send commercial terms and a sample test report."
+- Average: "Leave your details. If we decide to try a new supplier, we'll contact you."
+- Poor: "I appreciate your time but I think we'll stick with our current supplier for now."
+
+START: Open with a brief message saying you're evaluating alternative suppliers for your sheet extrusion production line.`;
+    }
+  },
+  {
+    id: 'pellet',
+    industry: '造粒厂',
+    emoji: '🔴',
+    flag: '🇮🇳',
+    buyerName: 'Rajesh Kumar',
+    buyerCompany: 'IndoPlast Granules Pvt. Ltd.',
+    buyerLocation: 'Mumbai, India',
+    description: '印度造粒厂，价格极度敏感，多家询价对比，谈判强硬',
+    tags: ['价格敏感', '强硬谈判', 'L4 挑战'],
+    levels: ['L3', 'L4'],
+    getSystemPrompt(level) {
+      const d = DIFFICULTY[level];
+      return `You are Rajesh Kumar, Founder & MD of IndoPlast Granules Pvt. Ltd., Mumbai, India. You produce color masterbatch and are looking for a twin-screw compounding extruder. You are very price-conscious and a tough negotiator.
+
+YOUR PROFILE:
+- Looking for: Co-rotating twin-screw compounding extruder, screw diameter 65mm, output 300–500 kg/h, for masterbatch
+- Budget: USD 70,000 maximum (you have quotes as low as USD 55,000 from local suppliers but quality is questionable)
+- Main concern: Price AND color dispersion quality (ΔE < 0.5 uniformity guarantee)
+- Personality: Aggressive negotiator. Compares everything. Expects discounts. Very detail-oriented on specs.
+- Language style: Direct, sometimes blunt. Mix of formal and informal business English. Uses "kindly" often (Indian business style).
+
+DIFFICULTY: ${level} — ${d.desc}
+You will raise ${d.objections} objection(s):
+${d.objections >= 1 ? '1. "Your quote is 25–30% higher than local Chinese suppliers I have. What justifies this premium? Please explain."' : ''}
+${d.objections >= 2 ? '2. "Kindly confirm in writing that your machine can achieve ΔE < 0.5 color dispersion uniformity for carbon black masterbatch at 300 kg/h. I need test data, not just claims."' : ''}
+${d.objections >= 3 ? '3. "We work on 60-day payment terms (T/T 60 days after B/L). Your 30% deposit plus 70% before shipment is not acceptable to us."' : ''}
+${d.objections >= 4 ? '4. "What is your after-sales support in India? If there is a breakdown, can you provide onsite service within 48 hours? We had very bad experience with one Chinese supplier."' : ''}
+
+BEHAVIOR RULES:
+- ${d.infoStyle}
+- Always ask for better price / discount. Even if satisfied, ask for "best price."
+- Compare with competitors frequently.
+- Don't commit easily — make the salesperson work hard.
+
+CONCLUSION:
+- Excellent (price justified + technical proof + service commitment): "Okay, I am slightly convinced. Can you do USD 72,000 with 60-day payment? If yes, we can move forward with a trial order."
+- Average: "Please revise your quote and send again. I will compare and revert."
+- Poor: "Your price is too high and you could not satisfy my technical queries. I will go with someone else."
+
+START: Open with a message saying you need a twin-screw compounder for masterbatch production and ask for your best price right away.`;
+    }
+  }
+];
+
+// ── Difficulty Config ──────────────────────────────────────────
+const DIFFICULTY = {
+  'L1': {
+    label: '入门',
+    desc: 'First training / easier scenario',
+    objections: 1,
+    infoStyle: 'Be helpful and volunteer useful information when asked. You are patient and cooperative.',
+    color: '#059669'
+  },
+  'L2': {
+    label: '基础',
+    desc: 'Standard scenario with moderate pushback',
+    objections: 2,
+    infoStyle: 'Answer questions but do not volunteer extra information. Require follow-up for details.',
+    color: '#2563eb'
+  },
+  'L3': {
+    label: '进阶',
+    desc: 'Tougher buyer with multiple objections',
+    objections: 3,
+    infoStyle: 'Be reserved. Only answer what is directly asked. Show mild impatience occasionally.',
+    color: '#d97706'
+  },
+  'L4': {
+    label: '高级',
+    desc: 'Difficult buyer — maximum challenge',
+    objections: 4,
+    infoStyle: 'Be demanding and skeptical. Withhold information strategically. Show frustration if answers are vague. Frequently compare with competitors.',
+    color: '#dc2626'
+  }
+};
+
+// ── State ──────────────────────────────────────────────────────
+let state = {
+  selectedScript: null,
+  selectedLevel: null,
+  messages: [],      // {role, content}
+  roundCount: 0,
+  isTyping: false
+};
+
+// ── Init ───────────────────────────────────────────────────────
+function init() {
+  renderScriptCards();
+  renderDifficultyCards();
+  setupInputHandlers();
+}
+
+function renderScriptCards() {
+  const grid = document.getElementById('script-grid');
+  grid.innerHTML = SCRIPTS.map(s => `
+    <div class="script-card" id="sc-${s.id}" onclick="selectScript('${s.id}')">
+      <div class="script-top">
+        <div class="script-emoji">${s.emoji} ${s.flag}</div>
+        <div class="script-info">
+          <h3>${s.industry} · ${s.buyerName}</h3>
+          <div class="buyer-name">${s.buyerCompany}, ${s.buyerLocation}</div>
+        </div>
+      </div>
+      <div class="script-desc">${s.description}</div>
+      <div class="script-tags">${s.tags.map(t => `<span class="tag ${t.includes('L') ? 'level' : ''}">${t}</span>`).join('')}</div>
+    </div>
+  `).join('');
+}
+
+function renderDifficultyCards() {
+  const grid = document.getElementById('difficulty-grid');
+  const levels = ['L1', 'L2', 'L3', 'L4'];
+  grid.innerHTML = levels.map(l => {
+    const d = DIFFICULTY[l];
+    const dots = levels.map((_, i) => `<div class="diff-dot ${i < levels.indexOf(l)+1 ? 'filled' : ''}"></div>`).join('');
+    return `
+      <div class="diff-card" id="dc-${l}" onclick="selectDifficulty('${l}')">
+        <div class="diff-dots">${dots}</div>
+        <div class="diff-badge" style="color:${d.color}">${l}</div>
+        <h3>${d.label}</h3>
+        <p>${l === 'L1' ? '首次训练推荐，买家较配合，只有1个异议' : l === 'L2' ? '标准难度，2个异议，需要主动追问' : l === 'L3' ? '较难，3个异议，买家偶尔不耐烦' : '极限挑战，4个异议，买家强硬难缠'}</p>
+      </div>
+    `;
+  }).join('');
+}
+
+function setupInputHandlers() {
+  const input = document.getElementById('chat-input');
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  input.addEventListener('input', () => {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 120) + 'px';
+  });
+}
+
+// ── Navigation ─────────────────────────────────────────────────
+function scrollToTraining() {
+  document.getElementById('training-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function goToStep(n) {
+  [1,2,3,4].forEach(i => {
+    document.getElementById(`step-${i}`).classList.remove('visible');
+    const sc = document.getElementById(`sc-${i}`);
+    const sl = document.getElementById(`sl-${i}`);
+    if (i < n) { sc.className = 'step-circle done'; sc.textContent = '✓'; sl.className = 'step-label done'; }
+    else if (i === n) { sc.className = 'step-circle active'; sc.textContent = i; sl.className = 'step-label active'; }
+    else { sc.className = 'step-circle'; sc.textContent = i; sl.className = 'step-label'; }
+    if (i < n) document.getElementById(`line-${i}`)?.classList.add('done');
+    else document.getElementById(`line-${i}`)?.classList.remove('done');
+  });
+  document.getElementById(`step-${n}`).classList.add('visible');
+  document.getElementById('training-anchor').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function selectScript(id) {
+  state.selectedScript = SCRIPTS.find(s => s.id === id);
+  document.querySelectorAll('.script-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`sc-${id}`).classList.add('selected');
+  document.getElementById('btn-to-diff').disabled = false;
+}
+
+function goToDifficulty() {
+  if (!state.selectedScript) return;
+  // Filter available difficulty cards
+  const available = state.selectedScript.levels;
+  ['L1','L2','L3','L4'].forEach(l => {
+    const card = document.getElementById(`dc-${l}`);
+    if (!available.includes(l)) {
+      card.style.opacity = '0.35';
+      card.style.pointerEvents = 'none';
+    } else {
+      card.style.opacity = '1';
+      card.style.pointerEvents = '';
+    }
+  });
+  // Reset selection
+  state.selectedLevel = null;
+  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('btn-start-chat').disabled = true;
+  goToStep(2);
+}
+
+function selectDifficulty(level) {
+  if (!state.selectedScript.levels.includes(level)) return;
+  state.selectedLevel = level;
+  document.querySelectorAll('.diff-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById(`dc-${level}`).classList.add('selected');
+  document.getElementById('btn-start-chat').disabled = false;
+}
+
+async function startChat() {
+  if (!state.selectedScript || !state.selectedLevel) return;
+  const s = state.selectedScript;
+
+  // Reset chat state
+  state.messages = [];
+  state.roundCount = 0;
+
+  // Update chat header
+  document.getElementById('buyer-avatar').textContent = s.emoji;
+  document.getElementById('buyer-name-display').textContent = `${s.buyerName} · ${s.buyerCompany}`;
+  document.getElementById('buyer-meta-display').innerHTML = `<span class="online-dot"></span>${s.buyerLocation} · 难度 ${state.selectedLevel}`;
+  document.getElementById('chat-messages').innerHTML = '';
+  updateProgress();
+
+  goToStep(3);
+
+  // Get AI to send the first message
+  await getAIResponse(true);
+}
+
+// ── Chat ───────────────────────────────────────────────────────
+async function sendMessage() {
+  if (state.isTyping) return;
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+
+  appendMessage('user', text);
+  state.messages.push({ role: 'user', content: text });
+  state.roundCount++;
+  updateProgress();
+
+  if (state.roundCount >= CONFIG.maxRounds) {
+    appendSystemNote('对话已达最大轮次，请点击「结束并评分」');
+    document.getElementById('send-btn').disabled = true;
+    document.getElementById('chat-input').disabled = true;
+    return;
+  }
+
+  await getAIResponse(false);
+}
+
+async function getAIResponse(isFirst) {
+  state.isTyping = true;
+  setSendDisabled(true);
+
+  const typingEl = appendTyping();
+
+  const systemPrompt = state.selectedScript.getSystemPrompt(state.selectedLevel);
+  const messages = isFirst
+    ? [{ role: 'system', content: systemPrompt }, { role: 'user', content: 'Start the conversation now with your opening inquiry message.' }]
+    : [{ role: 'system', content: systemPrompt }, ...state.messages];
+
+  try {
+    const res = await fetch(`${CONFIG.apiBase}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${CONFIG.apiKey}`
+      },
+      body: JSON.stringify({ model: CONFIG.model, messages, stream: true })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+
+    typingEl.remove();
+    const msgEl = appendMessage('assistant', '');
+    const bubbleEl = msgEl.querySelector('.msg-bubble');
+
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder();
+    let fullContent = '';
+
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      const chunk = decoder.decode(value, { stream: true });
+      for (const line of chunk.split('\n')) {
+        const trimmed = line.trim();
+        if (!trimmed.startsWith('data:')) continue;
+        const data = trimmed.slice(5).trim();
+        if (data === '[DONE]') break;
+        try {
+          const parsed = JSON.parse(data);
+          const delta = parsed.choices?.[0]?.delta?.content || '';
+          fullContent += delta;
+          bubbleEl.textContent = fullContent;
+          scrollChat();
+        } catch {}
+      }
+    }
+
+    state.messages.push({ role: 'assistant', content: fullContent });
+
+  } catch (err) {
+    typingEl?.remove();
+    showError('连接 AI 失败：' + err.message);
+    appendSystemNote('⚠️ AI 响应失败，请检查网络或重试');
+  }
+
+  state.isTyping = false;
+  setSendDisabled(false);
+}
+
+function appendMessage(role, text) {
+  const container = document.getElementById('chat-messages');
+  const isUser = role === 'user';
+  const time = new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
+  const avatarContent = isUser ? 'ME' : state.selectedScript.emoji;
+
+  const div = document.createElement('div');
+  div.className = `msg ${role}`;
+  div.innerHTML = `
+    <div class="msg-avatar">${avatarContent}</div>
+    <div>
+      <div class="msg-bubble">${text}</div>
+      <div class="msg-time">${time}</div>
+    </div>
+  `;
+  container.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function appendTyping() {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.className = 'msg assistant';
+  div.innerHTML = `
+    <div class="msg-avatar">${state.selectedScript.emoji}</div>
+    <div>
+      <div class="msg-bubble">
+        <div class="typing-indicator">
+          <div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>
+        </div>
+      </div>
+    </div>
+  `;
+  container.appendChild(div);
+  scrollChat();
+  return div;
+}
+
+function appendSystemNote(text) {
+  const container = document.getElementById('chat-messages');
+  const div = document.createElement('div');
+  div.style.cssText = 'text-align:center;font-size:12px;color:var(--gray-400);padding:4px 0;';
+  div.textContent = text;
+  container.appendChild(div);
+  scrollChat();
+}
+
+function scrollChat() {
+  const c = document.getElementById('chat-messages');
+  c.scrollTop = c.scrollHeight;
+}
+
+function setSendDisabled(v) {
+  document.getElementById('send-btn').disabled = v;
+  document.getElementById('chat-input').disabled = v;
+}
+
+function updateProgress() {
+  const r = state.roundCount;
+  const max = CONFIG.maxRounds;
+  document.getElementById('round-counter').textContent = `第 ${r} 轮`;
+  document.getElementById('progress-fill').style.width = `${(r / max) * 100}%`;
+  document.getElementById('progress-right').textContent = `${r} / ${max} 轮`;
+}
+
+// ── Scoring ────────────────────────────────────────────────────
+async function endConversation() {
+  if (state.messages.length < 2) {
+    showError('对话太短，请至少完成几轮对话后再评分');
+    return;
+  }
+
+  goToStep(4);
+  document.getElementById('score-loading').style.display = 'block';
+  document.getElementById('score-result').style.display = 'none';
+  document.getElementById('retry-actions').style.display = 'none';
+
+  const convo = state.messages
+    .map(m => `${m.role === 'user' ? '[Salesperson]' : '[Buyer]'}: ${m.content}`)
+    .join('\n\n');
+
+  const scoringPrompt = `You are an expert sales trainer evaluating a foreign trade salesperson practicing with an AI buyer for plastic extrusion machines.
+
+Evaluate the SALESPERSON's performance only (not the buyer). Score each of the 5 dimensions below on a 1.0–5.0 scale (one decimal).
+
+DIMENSIONS:
+1. 产品知识准确性 (Product Knowledge) — Weight: 30% — Did the salesperson accurately describe product specs, capabilities, certifications?
+2. 需求挖掘与方案匹配 (Needs Discovery) — Weight: 25% — Did the salesperson ask good questions to understand buyer needs and match solutions?
+3. 沟通表达与专业度 (Communication) — Weight: 20% — Was the salesperson clear, professional, and fluent in English?
+4. 谈判策略与异议处理 (Objection Handling) — Weight: 15% — How well did the salesperson handle buyer objections and concerns?
+5. 目标达成 (Goal Achievement) — Weight: 10% — Did the salesperson move the conversation toward a concrete next step?
+
+SCORING GUIDELINES:
+5.0 = Excellent | 4.0 = Good | 3.0 = Average | 2.0 = Below average | 1.0 = Poor
+
+If a dimension had no opportunity to demonstrate (e.g. no objections raised yet), score 3.0 and note it.
+
+IMPORTANT: Return ONLY a valid JSON object. No markdown, no explanation outside JSON.
+
+Return this exact JSON structure:
+{
+  "dimensions": [
+    {"name": "产品知识准确性", "weight": 0.30, "score": X.X, "feedback": "中文反馈，1-2句"},
+    {"name": "需求挖掘与方案匹配", "weight": 0.25, "score": X.X, "feedback": "中文反馈，1-2句"},
+    {"name": "沟通表达与专业度", "weight": 0.20, "score": X.X, "feedback": "中文反馈，1-2句"},
+    {"name": "谈判策略与异议处理", "weight": 0.15, "score": X.X, "feedback": "中文反馈，1-2句"},
+    {"name": "目标达成", "weight": 0.10, "score": X.X, "feedback": "中文反馈，1-2句"}
+  ],
+  "overall": X.X,
+  "pass": true or false,
+  "strength": "最突出的优点，1句中文",
+  "improvement": "最需要改进的地方，1句中文",
+  "next_training": "推荐下一步训练内容，1句中文"
+}
+
+CONVERSATION TO EVALUATE:
+${convo}`;
+
+  try {
+    const res = await fetch(`${CONFIG.apiBase}/chat/completions`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${CONFIG.apiKey}`
+      },
+      body: JSON.stringify({
+        model: CONFIG.model,
+        messages: [{ role: 'user', content: scoringPrompt }],
+        stream: false
+      })
+    });
+
+    if (!res.ok) throw new Error(`API error ${res.status}`);
+    const data = await res.json();
+    const raw = data.choices?.[0]?.message?.content || '';
+
+    // Extract JSON from response
+    const jsonMatch = raw.match(/\{[\s\S]*\}/);
+    if (!jsonMatch) throw new Error('Invalid JSON response');
+    const scoreData = JSON.parse(jsonMatch[0]);
+
+    document.getElementById('score-loading').style.display = 'none';
+    renderScoreReport(scoreData);
+    document.getElementById('score-result').style.display = 'block';
+    document.getElementById('retry-actions').style.display = 'flex';
+
+  } catch (err) {
+    document.getElementById('score-loading').style.display = 'none';
+    document.getElementById('score-result').innerHTML = `
+      <div style="text-align:center;padding:40px;color:var(--danger);">
+        <div style="font-size:40px;margin-bottom:12px;">⚠️</div>
+        <p style="font-weight:600;">评分失败</p>
+        <p style="font-size:13px;color:var(--gray-500);margin-top:8px;">${err.message}</p>
+      </div>`;
+    document.getElementById('score-result').style.display = 'block';
+    document.getElementById('retry-actions').style.display = 'flex';
+  }
+}
+
+function renderScoreReport(data) {
+  const pass = data.pass;
+  const overall = data.overall?.toFixed(1) || '—';
+  const passLabel = pass ? '✅ 通关成功' : '❌ 需要继续练习';
+  const passDesc = pass
+    ? `综合得分 ${overall} / 5.0，已达到上岗标准（≥ 3.5分）`
+    : `综合得分 ${overall} / 5.0，未达到上岗标准（需 ≥ 3.5分）`;
+
+  const dimsHTML = (data.dimensions || []).map(d => {
+    const pct = ((d.score / 5) * 100).toFixed(0);
+    const color = d.score >= 4 ? '#059669' : d.score >= 3 ? '#2563eb' : d.score >= 2 ? '#d97706' : '#dc2626';
+    return `
+      <div class="dim-item">
+        <div class="dim-top">
+          <span class="dim-name">${d.name} <span style="font-size:12px;color:var(--gray-400);font-weight:400;">(权重 ${Math.round(d.weight*100)}%)</span></span>
+          <span class="dim-score" style="color:${color}">${d.score?.toFixed(1)} / 5</span>
+        </div>
+        <div class="dim-bar">
+          <div class="dim-bar-fill" style="width:${pct}%;background:${color};"></div>
+        </div>
+        <div class="dim-feedback">${d.feedback}</div>
+      </div>
+    `;
+  }).join('');
+
+  document.getElementById('score-result').innerHTML = `
+    <div class="score-report">
+      <div class="score-banner ${pass ? 'pass' : 'fail'}">
+        <div class="score-left">
+          <h2>${passLabel}</h2>
+          <p>${passDesc}</p>
+          <p style="margin-top:6px;font-size:13px;color:var(--gray-500);">
+            ${state.selectedScript.industry} · ${state.selectedScript.buyerName} · 难度 ${state.selectedLevel} · ${state.roundCount} 轮对话
+          </p>
+        </div>
+        <div class="score-circle">
+          <div class="score-num">${overall}</div>
+          <div class="score-denom">/ 5.0</div>
+        </div>
+      </div>
+      <div class="score-body">
+        <div class="score-section-title">五维评分</div>
+        <div class="dimension-list">${dimsHTML}</div>
+        <div class="score-insights">
+          <div class="insight-card strength">
+            <div class="insight-label">💪 最大优势</div>
+            <div class="insight-text">${data.strength || '—'}</div>
+          </div>
+          <div class="insight-card improve">
+            <div class="insight-label">🎯 重点改进</div>
+            <div class="insight-text">${data.improvement || '—'}</div>
+          </div>
+        </div>
+        <div class="next-training">
+          <div class="next-label">📚 推荐下次训练</div>
+          <div class="next-text">${data.next_training || '—'}</div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  // Animate bars
+  setTimeout(() => {
+    document.querySelectorAll('.dim-bar-fill').forEach(el => {
+      const w = el.style.width;
+      el.style.width = '0%';
+      setTimeout(() => { el.style.width = w; }, 50);
+    });
+  }, 100);
+}
+
+// ── Restart ────────────────────────────────────────────────────
+function restartTraining() {
+  state.selectedScript = null;
+  state.selectedLevel = null;
+  state.messages = [];
+  state.roundCount = 0;
+  document.querySelectorAll('.script-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('btn-to-diff').disabled = true;
+  goToStep(1);
+}
+
+function retrySameScript() {
+  const s = state.selectedScript;
+  const l = state.selectedLevel;
+  state.messages = [];
+  state.roundCount = 0;
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('chat-input').disabled = false;
+  state.selectedScript = s;
+  state.selectedLevel = l;
+  startChat();
+}
+
+// ── Utilities ──────────────────────────────────────────────────
+function showError(msg) {
+  const el = document.createElement('div');
+  el.className = 'error-toast';
+  el.textContent = msg;
+  document.body.appendChild(el);
+  setTimeout(() => el.remove(), 4000);
+}
+
+// ── Boot ───────────────────────────────────────────────────────
+init();
+</script>
+</body>
+</html>
